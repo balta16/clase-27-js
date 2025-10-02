@@ -32,4 +32,94 @@ function asincronia() {
     uno();
     console.log("Fin");
   }
+
+  //Callback Hell - Dificultad para leer correctamente el orden en que se van a ejecutar las funciones asincronicas (las callbacks del Task Queue)
+  function cbHell() {}
+
+  cbHell();
+
+  /*
+    API Web Promise
+      -> Herramienta creada para organizar el Task Queue y evitar que se "pierdan" los valores
+      -> Crea promesas - Funciones que van a dar una respuesta (puede no ser valida)
+        -> .then(cb) - Agregar una accion a una respuesta valida
+        -> .catch(cb) - Agregar una accion a una respuesta invalida
+        -> .finally(cb) - Agregar una accion para despues de la ejecucion de la accion valida o invalida. Es opcional
+  */
+
+  function promiseSolution() {
+    //Convertir las callbacks en promesas
+
+    function doA() {
+      console.log("A");
+      return new Promise((resolve, reject) => {
+        //Si quiero generar una respuesta valida uso resolve
+        setTimeout(resolve, 0);
+        //De forma asincronica, responde que esta todo bien
+        //Si quiero generar una respuesta invalida uso reject
+      });
+    }
+
+    function doB() {
+      console.log("B");
+    }
+    function doC(fallar) {
+      console.log("C");
+      return new Promise((resolve, reject) =>
+        fallar
+          ? setTimeout(() => {
+              reject(new Error("Hubo un error en la cadena de ejecucion"));
+            }, 0)
+          : setTimeout(resolve, 0)
+      );
+    }
+    function doD() {
+      console.log("D");
+    }
+    function doE() {
+      console.log("E");
+    }
+    function doF() {
+      console.log("F");
+    }
+
+    function callBackA() {
+      doB();
+      doC(doD);
+      doE();
+    }
+    const promise = doA();
+
+    promise
+      .then(() => {
+        doB();
+        const fallar = false;
+        return doC(fallar);
+      })
+      .then(() => {
+        doD();
+        doE();
+      })
+      .catch((error) => {
+        console.error("error capturado:", error.message);
+      })
+      .finally(() => {
+        console.log(
+          "Pipe de ejecucion finalizado (con ejecucion valida o invalida)"
+        );
+      });
+    doF();
+
+    // doA()
+    //   .then(() => {
+    //     doB();
+    //     return doC();
+    //   })
+    //   .then(() => {
+    //     doD();
+    //     doE();
+    //   });
+  }
+
+  promiseSolution();
 }
